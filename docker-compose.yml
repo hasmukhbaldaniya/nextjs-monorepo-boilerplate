@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # Web application
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP: web
+    container_name: web-app
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - NEXT_PUBLIC_APP_NAME=Web App
+      - NEXT_PUBLIC_API_URL=http://api:4000
+    env_file:
+      - apps/web/.env.local
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - app-network
+
+  # Admin application
+  admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP: admin
+    container_name: admin-app
+    ports:
+      - '3001:3000'
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_APP_URL=http://localhost:3001
+      - NEXT_PUBLIC_APP_NAME=Admin Dashboard
+      - NEXT_PUBLIC_API_URL=http://api:4000
+    env_file:
+      - apps/admin/.env.local
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - app-network
+
+  # Mock API service (replace with your actual API)
+  api:
+    image: mockoon/cli:latest
+    container_name: api-service
+    ports:
+      - '4000:4000'
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  node_modules:
+
